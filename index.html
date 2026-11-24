@@ -88,6 +88,7 @@
     flex: 1; min-width: 0; overflow-x: auto; white-space: pre;
     font: 500 16px "JetBrains Mono", monospace; color: var(--code-ink);
   }
+  .str { color: var(--str); }
   .kw { color: var(--kw); } .fn { color: var(--fn); } .num { color: var(--num); }
   .cm { color: var(--cm); } .hole { color: #1e2433; background: var(--hole); border-radius: 4px; padding: 0 4px; }
 
@@ -108,10 +109,18 @@
   .explain dt { font-weight: 900; margin-top: 12px; }
   .explain dd { margin: 2px 0 0; color: var(--muted); }
 
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button.tab {
+    cursor: pointer; border: 0; border-radius: 14px; padding: 10px 16px;
+    font: 700 17px "Noto Sans TC", sans-serif; color: var(--ink); background: #fff;
+    box-shadow: 0 4px 0 rgba(29,42,58,.12);
+  }
+  button.tab[aria-current] { background: var(--hole); }
+
   @media (max-width: 520px) {
     .card { padding: 18px; }
     .src { font-size: 14px; }
-    button.copy .txt { display: none; }
+    button.copy:not(.big) .txt { display: none; }
   }
 </style>
 </head>
@@ -122,91 +131,134 @@
 </header>
 
 <main>
-  <section class="card">
-    <span class="tag">今天的任務</span>
-    <h2>🖼️ 換掉海報上的圖片</h2>
-    <ol class="steps">
-      <li>在 Workspace 裡放一個叫 <code class="inline">Poster</code> 的零件，裡面要有一個 <code class="inline">Decal</code>。</li>
-      <li>在 ServerScriptService 新增一個 <b>Script</b>。</li>
-      <li>在下面黃色框框輸入你想要的 <b>圖片 ID</b>（數字）。</li>
-      <li>按「📋 全部複製」，到 Script 裡按 <b>Ctrl + V</b> 貼上。</li>
-      <li>按 ▶️ Play 看看海報變了沒！</li>
-    </ol>
-
-    <div class="id-box">
-      <label for="imgId">🔢 圖片 ID：</label>
-      <input id="imgId" inputmode="numeric" placeholder="例如 1234567890" autocomplete="off">
-      <small>只要打數字就好。沒打的話，程式碼會先用 0，記得自己換掉喔！</small>
-    </div>
-
-    <div class="code-wrap">
-      <div class="code-head">
-        <span>📜 Script</span>
-        <button class="copy big" data-copy="all"><span>📋</span> <span class="txt">全部複製</span></button>
-      </div>
-      <div id="code"></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <span class="tag" style="background:var(--accent-2)">看懂程式</span>
-    <h2>🧠 每一行在做什麼？</h2>
-    <dl class="explain">
-      <dt>第 1 行</dt><dd>找到 Workspace 裡叫 Poster 的海報，取名叫 <code class="inline">poster</code>。</dd>
-      <dt>第 2 行</dt><dd>把你選的圖片 ID 存起來。</dd>
-      <dt>第 3 行</dt><dd>用這個 ID 做出一張 Roblox 看得懂的圖片。</dd>
-      <dt>第 4 行</dt><dd>把海報上 Decal 的圖片換成新的圖片！</dd>
-    </dl>
-  </section>
+  <nav class="tabs" id="tabs" aria-label="選擇課程"></nav>
+  <div id="lesson"></div>
 </main>
 
 <script>
-  // 今天的程式碼：{ID} 會換成小朋友輸入的圖片 ID
-  const LINES = [
-    'local poster = workspace.Poster',
-    'local posterImageId = {ID}',
-    'local posterImage = Content.fromAssetId(posterImageId)',
-    'poster.Decal.ColorMapContent = posterImage',
+  // ===== 課程內容：要加新的一課，就在最後面多加一個 { ... } =====
+  // lines 裡的 {ID} 會換成小朋友在黃色框框輸入的圖片 ID（要搭配 askId: true）
+  const LESSONS = [
+    {
+      title: '🖼️ 換掉海報上的圖片',
+      tab: '🖼️ 海報',
+      askId: true,
+      steps: [
+        '在 Workspace 裡放一個叫 <code class="inline">Poster</code> 的零件，裡面要有一個 <code class="inline">Decal</code>。',
+        '在 ServerScriptService 新增一個 <b>Script</b>。',
+        '在下面黃色框框輸入你想要的 <b>圖片 ID</b>（數字）。',
+        '按「📋 全部複製」，到 Script 裡按 <b>Ctrl + V</b> 貼上。',
+        '按 ▶️ Play 看看海報變了沒！',
+      ],
+      lines: [
+        'local poster = workspace.Poster',
+        'local posterImageId = {ID}',
+        'local posterImage = Content.fromAssetId(posterImageId)',
+        'poster.Decal.ColorMapContent = posterImage',
+      ],
+      explain: [
+        '找到 Workspace 裡叫 Poster 的海報，取名叫 <code class="inline">poster</code>。',
+        '把你選的圖片 ID 存起來。',
+        '用這個 ID 做出一張 Roblox 看得懂的圖片。',
+        '把海報上 Decal 的圖片換成新的圖片！',
+      ],
+    },
+    {
+      title: '⚽ 用程式變出一顆大球',
+      tab: '⚽ 大球',
+      steps: [
+        '在 ServerScriptService 新增一個 <b>Script</b>。',
+        '按「📋 全部複製」，到 Script 裡按 <b>Ctrl + V</b> 貼上。',
+        '按 ▶️ Play，找找看你的大球在哪裡！',
+      ],
+      lines: [
+        'local part = Instance.new("Part")',
+        'part.Size = Vector3.new(10, 10, 10)',
+        'part.Shape = Enum.PartType.Ball',
+        'part.Parent = workspace',
+      ],
+      explain: [
+        '變出一個新的零件，取名叫 <code class="inline">part</code>。',
+        '設定零件的大小：長、高、寬都是 10。',
+        '把零件的形狀變成球。',
+        '把零件放進 Workspace，這樣遊戲裡才看得到它！',
+      ],
+    },
   ];
 
-  const input = document.getElementById('imgId');
-  const codeEl = document.getElementById('code');
+  const HINT = ' -- 請把 0 換成你想要的圖片ID';
+  const tabsEl = document.getElementById('tabs');
+  const lessonEl = document.getElementById('lesson');
+  let current = LESSONS.length - 1; // 預設打開最新的一課
+  let imageId = '';
 
-  function currentId() {
-    const v = input.value.replace(/\D/g, '');
-    return v;
+  // 網址加上 #1、#2 可以直接打開那一課
+  function readHash() {
+    const n = Number(location.hash.slice(1));
+    if (Number.isInteger(n) && n >= 1 && n <= LESSONS.length) current = n - 1;
   }
 
   // 真正要複製的文字
-  function lineText(i) {
-    const id = currentId();
-    const raw = LINES[i];
+  function lineText(raw) {
     if (!raw.includes('{ID}')) return raw;
-    return id ? raw.replace('{ID}', id) : raw.replace('{ID}', '0') + ' -- 請把 0 換成你想要的圖片ID';
+    return raw.replace('{ID}', imageId || '0') + (imageId ? '' : HINT);
   }
 
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   // 簡單上色
   function highlight(raw) {
-    const id = currentId();
-    let parts = raw.split('{ID}').map(p => esc(p)
-      .replace(/\blocal\b/g, '<span class="kw">local</span>')
-      .replace(/\b(fromAssetId)\b/g, '<span class="fn">$1</span>'));
-    if (parts.length === 1) return parts[0];
-    const hole = id
-      ? `<span class="num">${id}</span>`
-      : `<span class="hole">0</span> <span class="cm">-- 請把 0 換成你想要的圖片ID</span>`;
-    return parts.join(hole);
+    const token = /(\{ID\})|("[^"]*")|\b(local)\b|\b([A-Za-z_]\w*)(?=\()|\b(\d+)\b/g;
+    let out = '', last = 0;
+    for (const m of raw.matchAll(token)) {
+      out += esc(raw.slice(last, m.index));
+      last = m.index + m[0].length;
+      const cls = m[1] ? (imageId ? 'num' : 'hole') : m[2] ? 'str' : m[3] ? 'kw' : m[4] ? 'fn' : 'num';
+      out += `<span class="${cls}">${esc(m[1] ? (imageId || '0') : m[0])}</span>`;
+    }
+    out += esc(raw.slice(last));
+    if (raw.includes('{ID}') && !imageId) out += `<span class="cm">${HINT}</span>`;
+    return out;
   }
 
-  function render() {
-    codeEl.innerHTML = LINES.map((l, i) => `
+  function renderCode() {
+    document.getElementById('code').innerHTML = LESSONS[current].lines.map((l, i) => `
       <div class="line">
         <span class="ln">${i + 1}</span>
         <span class="src">${highlight(l)}</span>
-        <button class="copy" data-copy="${i}" title="複製這一行"><span>📋</span> <span class="txt">複製</span></button>
+        <button class="copy" data-copy="${i}" aria-label="複製第 ${i + 1} 行"><span>📋</span> <span class="txt">複製</span></button>
       </div>`).join('');
+  }
+
+  function render() {
+    const L = LESSONS[current];
+    tabsEl.innerHTML = LESSONS.map((x, i) => `
+      <button class="tab" data-tab="${i}" ${i === current ? 'aria-current="page"' : ''}>第 ${i + 1} 課 ${x.tab}</button>`).join('');
+    lessonEl.innerHTML = `
+      <section class="card">
+        <span class="tag">第 ${current + 1} 課</span>
+        <h2>${L.title}</h2>
+        <ol class="steps">${L.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        ${L.askId ? `
+        <div class="id-box">
+          <label for="imgId">🔢 圖片 ID：</label>
+          <input id="imgId" inputmode="numeric" placeholder="例如 1234567890" autocomplete="off" value="${imageId}">
+          <small>只要打數字就好。沒打的話，程式碼會先用 0，記得自己換掉喔！</small>
+        </div>` : '<div style="height:16px"></div>'}
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>📜 Script</span>
+            <button class="copy big" data-copy="all" aria-label="全部複製"><span>📋</span> <span class="txt">全部複製</span></button>
+          </div>
+          <div id="code"></div>
+        </div>
+      </section>
+      <section class="card">
+        <span class="tag" style="background:var(--accent-2)">看懂程式</span>
+        <h2>🧠 每一行在做什麼？</h2>
+        <dl class="explain">${L.explain.map((e, i) => `<dt>第 ${i + 1} 行</dt><dd>${e}</dd>`).join('')}</dl>
+      </section>`;
+    renderCode();
   }
 
   async function copyText(text) {
@@ -226,32 +278,39 @@
     }
   }
 
-  document.addEventListener('click', async e => {
-    const btn = e.target.closest('button.copy');
-    if (!btn) return;
-    const which = btn.dataset.copy;
-    const text = which === 'all'
-      ? LINES.map((_, i) => lineText(i)).join('\n')
-      : lineText(Number(which));
-    const ok = await copyText(text);
-    const txt = btn.querySelector('.txt');
-    const old = txt.textContent;
-    btn.classList.add('done');
-    btn.firstElementChild.textContent = ok ? '✅' : '⚠️';
+  const timers = new WeakMap();
+  async function onCopy(btn) {
+    const lines = LESSONS[current].lines;
+    const all = btn.dataset.copy === 'all';
+    const ok = await copyText(all ? lines.map(lineText).join('\n') : lineText(lines[Number(btn.dataset.copy)]));
+    const [icon, txt] = btn.children;
+    btn.classList.toggle('done', ok);
+    icon.textContent = ok ? '✅' : '⚠️';
     txt.textContent = ok ? '複製好了！' : '請手動複製';
-    setTimeout(() => {
+    clearTimeout(timers.get(btn));
+    timers.set(btn, setTimeout(() => {
       btn.classList.remove('done');
-      btn.firstElementChild.textContent = '📋';
-      txt.textContent = old;
-    }, 1500);
+      icon.textContent = '📋';
+      txt.textContent = all ? '全部複製' : '複製';
+    }, 1500));
+  }
+
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('button.tab');
+    if (tab) { location.hash = Number(tab.dataset.tab) + 1; return; }
+    const btn = e.target.closest('button.copy');
+    if (btn) onCopy(btn);
   });
 
-  input.addEventListener('input', () => {
-    const clean = input.value.replace(/\D/g, '');
-    if (clean !== input.value) input.value = clean;
-    render();
+  lessonEl.addEventListener('input', e => {
+    if (e.target.id !== 'imgId') return;
+    imageId = e.target.value.replace(/\D/g, '');
+    if (imageId !== e.target.value) e.target.value = imageId;
+    renderCode();
   });
 
+  window.addEventListener('hashchange', () => { readHash(); render(); });
+  readHash();
   render();
 </script>
 </body>
