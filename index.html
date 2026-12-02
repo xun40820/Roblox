@@ -184,6 +184,33 @@
         '把零件放進 Workspace，這樣遊戲裡才看得到它！',
       ],
     },
+    {
+      title: '🔷 幫大球加上外框',
+      tab: '🔷 外框',
+      steps: [
+        '在 ServerScriptService 新增一個 <b>Script</b>（或打開上一課的 Script，把裡面的程式全部刪掉）。',
+        '按「📋 全部複製」，到 Script 裡按 <b>Ctrl + V</b> 貼上。',
+        '按 ▶️ Play，看看大球外面是不是多了一圈框框！',
+      ],
+      lines: [
+        'local part = Instance.new("Part")',
+        'part.Size = Vector3.new(10,10,10)',
+        'part.Shape = Enum.PartType.Ball',
+        'part.Parent = workspace',
+        'local selectionBox = Instance.new("SelectionBox")',
+        'selectionBox.Adornee = part',
+        'selectionBox.Parent = part',
+      ],
+      explain: [
+        '變出一個新的零件，取名叫 <code class="inline">part</code>。',
+        '設定零件的大小：長、高、寬都是 10。',
+        '把零件的形狀變成球。',
+        '把零件放進 Workspace，這樣遊戲裡才看得到它！',
+        '變出一個 <b>SelectionBox</b>（選取框），取名叫 <code class="inline">selectionBox</code>。',
+        '告訴選取框：你要框住的是 <code class="inline">part</code> 這顆球。',
+        '把選取框放進球裡面，這樣它才會出現在遊戲裡。',
+      ],
+    },
   ];
 
   const HINT = ' -- 請把 0 換成你想要的圖片ID';
