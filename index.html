@@ -211,6 +211,95 @@
         '把選取框放進球裡面，這樣它才會出現在遊戲裡。',
       ],
     },
+    {
+      title: '🚪 蓋三道要付錢的門',
+      tab: '🚪 金錢門',
+      steps: [
+        '在 ServerScriptService 新增一個 <b>Script</b>（或打開上一課的 Script，把裡面的程式全部刪掉）。',
+        '按「📋 全部複製」，到 Script 裡按 <b>Ctrl + V</b> 貼上。',
+        '按 ▶️ Play，走走看：哪一道門變透明、可以穿過去？',
+        '按停止，把第 2 行的 <code class="inline">100</code> 改成 <code class="inline">500</code> 或 <code class="inline">1000</code>，再按 ▶️ Play，看看有什麼不一樣！',
+      ],
+      // 很長的程式可以整段貼在 String.raw 的兩個 ` 中間
+      lines: String.raw`-- 設定玩家金錢
+local money = 100
+
+local function createGate(name, position, color, price)
+
+ local gate = Instance.new("Part")
+ gate.Name = name
+ gate.Size = Vector3.new(10, 15, 1)
+ gate.Position = position
+ gate.Anchored = true
+ gate.BrickColor = BrickColor.new(color)
+ gate.Parent = workspace
+
+ -- 在門上建立文字
+ local gui = Instance.new("SurfaceGui")
+ gui.Face = Enum.NormalId.Front
+ gui.Parent = gate
+
+ local text = Instance.new("TextLabel")
+ text.Size = UDim2.new(1, 0, 1, 0)
+ text.BackgroundTransparency = 1
+ text.Text = name .. "\n需要 " .. price .. " 元"
+ text.TextColor3 = Color3.new(1, 1, 1)
+ text.TextScaled = true
+ text.Font = Enum.Font.GothamBold
+ text.Parent = gui
+
+ return gate
+end
+
+-- 建立三個門
+local gate1 = createGate(
+ "gate1",
+ Vector3.new(0, 7.5, 0),
+ "Bright blue",
+ 100
+)
+
+local gate2 = createGate(
+ "gate2",
+ Vector3.new(15, 7.5, 0),
+ "Bright green",
+ 500
+)
+
+local gate3 = createGate(
+ "gate3",
+ Vector3.new(30, 7.5, 0),
+ "Bright red",
+ 1000
+)
+
+-- 判斷金錢是否足夠
+
+if money >= 100 then
+ gate1.CanCollide = false
+ gate1.Transparency = 0.5
+end
+
+if money >= 500 then
+ gate2.CanCollide = false
+ gate2.Transparency = 0.5
+end
+
+if money >= 1000 then
+ gate3.CanCollide = false
+ gate3.Transparency = 0.5
+end`.split('\n'),
+      explain: [
+        ['第 2 行', '設定你有多少錢，現在是 100 元。'],
+        ['第 4 行', '做一個叫 <code class="inline">createGate</code> 的<b>函式</b>（function），它就像「造門機器」：告訴它名字、位置、顏色和價錢，它就會蓋出一道門。'],
+        ['第 6～12 行', '變出門的零件，設定名字、大小、位置和顏色。<code class="inline">Anchored = true</code> 會把門固定住，不會倒下來。'],
+        ['第 15～17 行', '在門的正面貼一張看不見的「紙」（SurfaceGui），等一下要在上面寫字。'],
+        ['第 19～26 行', '在紙上寫白色的字：門的名字和需要多少錢。<code class="inline">..</code> 可以把文字接在一起，<code class="inline">\\n</code> 是換行。'],
+        ['第 28～29 行', '把蓋好的門交出來，造門機器完成！'],
+        ['第 32～51 行', '用造門機器蓋三道門：藍色 100 元、綠色 500 元、紅色 1000 元。'],
+        ['第 55～68 行', '<code class="inline">if</code> 是「如果」：如果錢夠（<code class="inline">&gt;=</code> 是大於或等於），就把門變成可以穿過去，而且變半透明。'],
+      ],
+    },
   ];
 
   const HINT = ' -- 請把 0 換成你想要的圖片ID';
@@ -235,12 +324,12 @@
 
   // 簡單上色
   function highlight(raw) {
-    const token = /(\{ID\})|("[^"]*")|\b(local)\b|\b([A-Za-z_]\w*)(?=\()|\b(\d+)\b/g;
+    const token = /(\{ID\})|("[^"]*")|\b(local|function|return|end|if|then|else|true|false)\b|\b([A-Za-z_]\w*)(?=\()|\b(\d+(?:\.\d+)?)\b|(--.*)/g;
     let out = '', last = 0;
     for (const m of raw.matchAll(token)) {
       out += esc(raw.slice(last, m.index));
       last = m.index + m[0].length;
-      const cls = m[1] ? (imageId ? 'num' : 'hole') : m[2] ? 'str' : m[3] ? 'kw' : m[4] ? 'fn' : 'num';
+      const cls = m[1] ? (imageId ? 'num' : 'hole') : m[2] ? 'str' : m[3] ? 'kw' : m[4] ? 'fn' : m[5] ? 'num' : 'cm';
       out += `<span class="${cls}">${esc(m[1] ? (imageId || '0') : m[0])}</span>`;
     }
     out += esc(raw.slice(last));
@@ -253,7 +342,7 @@
       <div class="line">
         <span class="ln">${i + 1}</span>
         <span class="src">${highlight(l)}</span>
-        <button class="copy" data-copy="${i}" aria-label="複製第 ${i + 1} 行"><span>📋</span> <span class="txt">複製</span></button>
+        ${l.trim() ? `<button class="copy" data-copy="${i}" aria-label="複製第 ${i + 1} 行"><span>📋</span> <span class="txt">複製</span></button>` : ''}
       </div>`).join('');
   }
 
@@ -282,8 +371,9 @@
       </section>
       <section class="card">
         <span class="tag" style="background:var(--accent-2)">看懂程式</span>
-        <h2>🧠 每一行在做什麼？</h2>
-        <dl class="explain">${L.explain.map((e, i) => `<dt>第 ${i + 1} 行</dt><dd>${e}</dd>`).join('')}</dl>
+        <h2>🧠 程式在做什麼？</h2>
+        <dl class="explain">${L.explain.map((e, i) => Array.isArray(e) ? e : [`第 ${i + 1} 行`, e])
+          .map(([label, text]) => `<dt>${label}</dt><dd>${text}</dd>`).join('')}</dl>
       </section>`;
     renderCode();
   }
